@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>EAR Campus MBTI Exploration</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --party-pink: #ff007a;
+            --party-purple: #7000ff;
+            --party-yellow: #ffde00;
+            --party-blue: #00d2ff;
+            --bg-dark: #0f172a;
+            --card-bg: rgba(255, 255, 255, 0.98);
+            --text-main: #1e293b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-dark);
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(255, 0, 122, 0.2) 0%, transparent 25%),
+                radial-gradient(circle at 90% 80%, rgba(112, 0, 255, 0.2) 0%, transparent 25%);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 15px;
+            overflow-x: hidden;
+        }
+
+        .container {
+            background: var(--card-bg);
+            width: 100%;
+            max-width: 500px;
+            border-radius: 28px;
+            box-shadow: 0 10px 50px rgba(0, 0, 0, 0.5);
+            overflow: hidden;
+            position: relative;
+            border: 3px solid var(--party-purple);
+        }
+
+        .screen {
+            padding: 30px 20px;
+            display: none;
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+
+        .screen.active {
+            display: flex;
+            flex-direction: column;
+            min-height: 520px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .welcome-header { text-align: center; margin-bottom: 20px; margin-top: 10px; }
+        .emoji-header { font-size: 4.5rem; display: block; margin-bottom: 15px; animation: float 3s ease-in-out infinite; }
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-15px); } }
+        
+        h1 { font-family: 'Fredoka', sans-serif; font-size: 1.8rem; color: var(--party-purple); line-height: 1.1; letter-spacing: -0.5px; }
+        
+        .intro-text { font-size: 0.95rem; color: #475569; margin-bottom: 30px; line-height: 1.6; text-align: center; }
+        .intro-text b { color: var(--party-pink); }
+
+        .progress-wrapper { margin-bottom: 25px; }
+        .progress-container { height: 10px; background: #e2e8f0; border-radius: 10px; }
+        .progress-bar { height: 100%; background: linear-gradient(90deg, var(--party-blue), var(--party-purple)); width: 0%; border-radius: 10px; transition: width 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        
+        .q-header { font-family: 'Fredoka', sans-serif; color: var(--party-pink); font-size: 0.9rem; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 1px; }
+        .question-text { font-size: 1.2rem; font-weight: 700; margin-bottom: 20px; color: var(--bg-dark); min-height: 60px; line-height: 1.4; }
+        
+        .options-group { display: flex; flex-direction: column; gap: 12px; flex-grow: 1; }
+        .option-btn {
+            background: #fff; border: 2px solid #e2e8f0; padding: 16px; border-radius: 16px; cursor: pointer;
+            text-align: left; font-size: 0.95rem; transition: all 0.2s; display: flex; align-items: center;
+            font-weight: 500; font-family: 'Inter', sans-serif; line-height: 1.4;
+        }
+        .option-btn:hover { border-color: var(--party-blue); background: #f0f9ff; }
+        .option-btn.selected { border-color: var(--party-purple); background: #f5f3ff; transform: translateX(5px); }
+        .option-btn span { 
+            width: 28px; height: 28px; background: #f1f5f9; border-radius: 50%; display: flex; 
+            align-items: center; justify-content: center; margin-right: 12px; font-weight: 800; color: var(--party-purple);
+            flex-shrink: 0; font-size: 0.9rem;
+        }
+        .option-btn.selected span { background: var(--party-purple); color: #fff; }
+
+        .btn-container { margin-top: 30px; }
+        .btn {
+            width: 100%; background: var(--party-purple); color: white; border: none; padding: 18px;
+            border-radius: 20px; font-size: 1.2rem; font-weight: 700; cursor: pointer; transition: all 0.2s;
+            box-shadow: 0 4px 0 #4c00ad; font-family: 'Fredoka', sans-serif;
+        }
+        .btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #4c00ad; }
+        .btn:disabled { background: #cbd5e1; box-shadow: 0 4px 0 #94a3b8; cursor: not-allowed; opacity: 0.6; }
+
+        .result-card { text-align: center; }
+        .mbti-code-tag { 
+            display: inline-block;
+            font-weight: 900; font-size: 3.8rem; margin-bottom: 0px; font-family: 'Fredoka', sans-serif;
+            background: linear-gradient(135deg, var(--party-purple), var(--party-pink));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            letter-spacing: -1px;
+        }
+        .type-title { font-size: 1.4rem; font-weight: 800; margin-bottom: 15px; font-family: 'Fredoka', sans-serif; color: var(--bg-dark); }
+        .advice-box { background: #f1f5f9; padding: 20px; border-radius: 22px; border-left: 6px solid var(--party-blue); text-align: left; margin-bottom: 25px; }
+        .advice-box h4 { margin-bottom: 8px; color: var(--party-purple); font-family:'Fredoka'; font-size: 1rem; }
+        .advice-box p { font-size: 0.9rem; line-height: 1.6; color: #334155; }
+
+        @media (max-width: 400px) {
+            .container { border-radius: 0; min-height: 100vh; border: none; }
+            body { padding: 0; }
+            .screen { padding: 30px 20px; }
+            h1 { font-size: 1.6rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- 初始界面 -->
+    <div id="screen-start" class="screen active">
+        <div class="welcome-header">
+            <span class="emoji-header">🎒</span>
+            <h1>EAR New Student Campus Adaptation MBTI</h1>
+        </div>
+        
+        <div class="intro-text">
+            <p>Welcome to <b>EAR School!</b></p>
+            <p style="margin-top:10px;">Every new student adapts differently. This questionnaire helps you discover your personality tendencies and finding the best social & learning approaches at EAR.</p>
+        </div>
+        
+        <div class="btn-container">
+            <button class="btn" onclick="startQuiz()">Start Adaptation Test</button>
+        </div>
+    </div>
+
+    <!-- 题目界面 -->
+    <div id="screen-quiz" class="screen">
+        <div class="progress-wrapper">
+            <div class="progress-container">
+                <div id="progress-bar" class="progress-bar"></div>
+            </div>
+        </div>
+        <p id="q-header" class="q-header"></p>
+        <p id="q-text" class="question-text"></p>
+        <div class="options-group" id="options-list"></div>
+        <div class="btn-container">
+            <button class="btn" id="next-btn" disabled onclick="handleNext()">Next Step →</button>
+        </div>
+    </div>
+
+    <!-- 结果界面 -->
+    <div id="screen-result" class="screen result-card">
+        <p style="color:var(--party-pink); font-weight:700; text-transform:uppercase; font-size:0.8rem; letter-spacing:2px; margin-bottom:5px;">Your Identity at EAR</p>
+        <div id="mbti-tag" class="mbti-code-tag">----</div>
+        <div id="result-type" class="type-title">---</div>
+        
+        <div class="advice-box">
+            <h4>Campus Adaptation Advice:</h4>
+            <p id="result-advice"></p>
+        </div>
+
+        <div class="btn-container">
+            <button class="btn" onclick="location.reload()">Re-examine My Path</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        // I / E (Social Style)
+        { title: "Q1 | Social Style", text: "During your first week at EAR, you are more likely to:", options: [{ label: "Get familiar with the campus and classes first, and slowly get to know people", val: "A", dim: 'E_I' }, { label: "Actively talk to classmates and make new friends", val: "B", dim: 'E_I' }] },
+        { title: "Q2 | Social Style", text: "During breaks or lunch time at EAR, you prefer to:", options: [{ label: "Spend time quietly on your own or work independently", val: "A", dim: 'E_I' }, { label: "Chat or spend time with classmates", val: "B", dim: 'E_I' }] },
+        
+        // S / N (Learning & Information Style)
+        { title: "Q3 | Learning Style", text: "In your first class at EAR, you pay more attention to:", options: [{ label: "Specific requirements, instructions, and details from the teacher", val: "A", dim: 'S_N' }, { label: "The overall direction and ideas of the course", val: "B", dim: 'S_N' }] },
+        { title: "Q4 | Learning Style", text: "When facing a new subject, you tend to:", options: [{ label: "Follow examples and instructions step by step", val: "A", dim: 'S_N' }, { label: "Think about other possibilities or approaches on your own", val: "B", dim: 'S_N' }] },
+        
+        // T / F (Decision-Making Style)
+        { title: "Q5 | Decision Making", text: "During group work at EAR, you usually play the role of:", options: [{ label: "Analyzing problems and pushing the task forward", val: "A", dim: 'T_F' }, { label: "Caring about group members’ feelings and maintaining a positive atmosphere", val: "B", dim: 'T_F' }] },
+        { title: "Q6 | Decision Making", text: "When receiving feedback from teachers or classmates, you care more about:", options: [{ label: "Whether the feedback is objective and fair", val: "A", dim: 'T_F' }, { label: "The tone, attitude, and emotions behind the feedback", val: "B", dim: 'T_F' }] },
+        
+        // J / P (Time Management & Lifestyle)
+        { title: "Q7 | Time Management", text: "When dealing with assignments at EAR, you are more likely to:", options: [{ label: "Plan ahead and finish tasks according to a schedule", val: "A", dim: 'J_P' }, { label: "Adjust based on your daily energy and mood", val: "B", dim: 'J_P' }] },
+        { title: "Q8 | Time Management", text: "School activities or clubs at EAR, you prefer to:", options: [{ label: "Know the schedule and plan in advance", val: "A", dim: 'J_P' }, { label: "Decide whether to join on the day itself", val: "B", dim: 'J_P' }] }
+    ];
+
+    const resultsMap = {
+        "ISTJ": "The Practical Organizer at EAR | You show stability and self-discipline in EAR’s learning environment. Understanding course structures, assignment expectations, and school rules in advance helps you feel secure. Clear planning and consistent execution suit you well.",
+        "ISFJ": "The Reliable Supporter at EAR | You value responsibility and care about others. At EAR, you often become a dependable classmate. Building relationships gradually within familiar groups and helping others can strengthen your sense of belonging.",
+        "INFJ": "The Purposeful Planner at EAR | You think deeply about long-term goals and personal meaning. Giving yourself time to adjust is important in a new environment like EAR. You may thrive in meaningful projects, clubs, and close-knit social circles.",
+        "INTJ": "The Strategist at EAR | Driven by logic and long-term plans. You're likely already planning your graduation speech. Clear academic objectives and independent research suit your style.",
+        "ISTP": "The Hands-On Explorer at EAR | You prefer adapting through action and experience. Practical courses, labs, technical classes, or hands-on activities at EAR allow you to build confidence and show your strengths.",
+        "ISFP": "The Flexible Creator at EAR | You value personal freedom and inner feelings. Choosing courses or activities that align with your interests at EAR helps you adapt smoothly while maintaining your own pace.",
+        "INFP": "The Gentle Idealist at EAR | You are sensitive and value self-expression. At EAR, expressing yourself through writing, art, or interest-based clubs can help you feel connected and motivated.",
+        "INTP": "The Independent Thinker at EAR | You are focused on ideas and knowledge itself. Quiet study spaces, academic discussions, and research-based projects at EAR suit your learning style and curiosity.",
+        "ESTP": "The Action-Oriented Participant at EAR | You adapt quickly by getting involved directly. Sports, student organizations, and activity-based programs at EAR help you form connections and stay engaged.",
+        "ESFP": "The Energetic Contributor at EAR | You enjoy interacting with others and bringing energy to the group. Participating in events, performances, or social activities helps you integrate into campus life, while balancing academic responsibilities.",
+        "ENFP": "The Enthusiastic Explorer at EAR | You are curious and open to new experiences at EAR. Exploring different classes and clubs suits you well, but setting personal goals can help you stay focused.",
+        "ENTP": "The Creative Thinker at EAR | You enjoy exchanging ideas and challenging perspectives. Debates, innovation projects, and interdisciplinary activities at EAR allow you to express creativity while learning to listen to others.",
+        "ESTJ": "The Structured Leader at EAR | You naturally take on leadership and organizational roles. Student organizations, project management, and structured activities at EAR give you a sense of efficiency and control.",
+        "ESFJ": "The Cooperative Connector at EAR | You value teamwork and social harmony. Group study, collaborative projects, and community-based activities help you quickly build strong relationships at EAR.",
+        "ENFJ": "The Mentor at EAR | Charismatic and inspiring. You bring out the best in every classmate you meet. Peer mentoring and leading social initiatives at EAR allow your leadership to shine.",
+        "ENTJ": "The Goal-Oriented Leader at EAR | You are driven by goals and progress. Competitions, long-term projects, and leadership opportunities at EAR allow you to excel, while staying flexible helps you adapt to change."
+    };
+
+    let currentIndex = 0;
+    let scores = { E_I: 0, S_N: 0, T_F: 0, J_P: 0 };
+    let selectedOption = null;
+
+    window.startQuiz = () => {
+        document.getElementById('screen-start').classList.remove('active');
+        document.getElementById('screen-quiz').classList.add('active');
+        renderQuestion();
+    };
+
+    function renderQuestion() {
+        const q = questions[currentIndex];
+        document.getElementById('q-header').innerText = q.title;
+        document.getElementById('q-text').innerText = q.text;
+        const list = document.getElementById('options-list');
+        list.innerHTML = '';
+        document.getElementById('next-btn').disabled = true;
+        document.getElementById('progress-bar').style.width = `${(currentIndex / 8) * 100}%`;
+
+        q.options.forEach(opt => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.innerHTML = `<span>${opt.val}</span> ${opt.label}`;
+            btn.onclick = () => {
+                document.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+                btn.classList.add('selected');
+                selectedOption = opt;
+                document.getElementById('next-btn').disabled = false;
+            };
+            list.appendChild(btn);
+        });
+    }
+
+    window.handleNext = () => {
+        // 根据文案逻辑进行积分：A选项代表维度的前半部分(I, S, T, J)，B选项代表后半部分(E, N, F, P)
+        // 注意：题目中 A 通常是内向/细节/逻辑/计划，B 是外向/大局/情感/灵活
+        if (selectedOption.val === 'A') scores[selectedOption.dim]++; else scores[selectedOption.dim]--;
+        
+        currentIndex++;
+        if (currentIndex < 8) {
+            renderQuestion();
+        } else {
+            document.getElementById('progress-bar').style.width = `100%`;
+            showResult();
+        }
+    };
+
+    function showResult() {
+        document.getElementById('screen-quiz').classList.remove('active');
+        document.getElementById('screen-result').classList.add('active');
+        
+        const type = [
+            scores.E_I >= 0 ? "I" : "E",
+            scores.S_N >= 0 ? "S" : "N",
+            scores.T_F >= 0 ? "T" : "F",
+            scores.J_P >= 0 ? "J" : "P"
+        ].join("");
+
+        const resultData = resultsMap[type] || "Explorer at EAR | Welcome to your new journey!";
+        const [title, advice] = resultData.split('|');
+        
+        document.getElementById('mbti-tag').innerText = type;
+        document.getElementById('result-type').innerText = title.trim();
+        document.getElementById('result-advice').innerText = advice.trim();
+    }
+</script>
+
+</body>
+</html>
